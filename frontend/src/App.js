@@ -7,8 +7,8 @@ function App() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const API_BASE_URL = 'http://100.53.10.191/:5000';
-
+  const API_BASE_URL = 'http://54.236.21.67:5000';
+  
   const fetchItems = useCallback(async () => {
     try {
       setLoading(true);
