@@ -16,7 +16,7 @@ services:
       retries: 3
 
   backend:
-    image: ghcr.io/osama2771997-devops/three-tier-app/backend:${BUILD_NUMBER}
+    image: 501250588469.dkr.ecr.us-east-1.amazonaws.com/three-tier-app-backend:latest
     build: ./backend
     container_name: backend
     ports:
@@ -35,7 +35,7 @@ services:
       - app-network
 
   frontend:
-    image: ghcr.io/osama2771997-devops/three-tier-app/frontend:${BUILD_NUMBER}
+    image: 501250588469.dkr.ecr.us-east-1.amazonaws.com/three-tier-app-frontend:latest
     build: ./frontend
     container_name: frontend
     ports:
