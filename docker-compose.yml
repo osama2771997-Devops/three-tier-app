@@ -20,7 +20,7 @@ services:
     build: ./backend
     container_name: backend
     ports:
-      - "5000:5000"
+      - "5002:5000"
     depends_on:
       - database
     env_file:
@@ -39,7 +39,7 @@ services:
     build: ./frontend
     container_name: frontend
     ports:
-      - "3000:3000"
+      - "3002:3000"
     depends_on:
       - backend
     healthcheck:
