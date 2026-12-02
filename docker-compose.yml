@@ -16,11 +16,11 @@ services:
       retries: 3
 
   backend:
-    image: 501250588469.dkr.ecr.us-east-1.amazonaws.com/three-tier-app-backend:latest
+    image: ${BACKEND_IMAGE}
     build: ./backend
     container_name: backend
     ports:
-      - "5000:5000"
+      - "5001:5000"
     depends_on:
       - database
     env_file:
@@ -35,11 +35,11 @@ services:
       - app-network
 
   frontend:
-    image: 501250588469.dkr.ecr.us-east-1.amazonaws.com/three-tier-app-frontend:latest
+    image: ${BACKEND_IMAGE}
     build: ./frontend
     container_name: frontend
     ports:
-      - "3000:3000"
+      - "3001:3000"
     depends_on:
       - backend
     healthcheck:
