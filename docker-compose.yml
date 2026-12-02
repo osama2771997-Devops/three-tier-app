@@ -2,7 +2,7 @@
 services:
   database:
     image: mongo:latest
-    container_name: mongo
+    container_name: mongo1
     ports:
       - "27017:27017"
     volumes:
