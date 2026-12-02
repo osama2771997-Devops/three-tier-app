@@ -53,11 +53,11 @@ pipeline {
         stage('Prepare .env for Compose') {
             steps {
                 script {
-                    writeFile file: '.env', 
+                    writeFile ( file: '.env', 
                         text: """
                     BACKEND_IMAGE=${BACKEND_TAG_DH}
                     FRONTEND_IMAGE=${FRONTEND_TAG_DH}
-                    """
+                    """)
                 }
             }
         }
