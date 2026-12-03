@@ -16,8 +16,8 @@ services:
       retries: 3
 
   backend:
-    image: 501250588469.dkr.ecr.us-east-1.amazonaws.com/three-tier-app-backend:latest
-    build: ./backend
+ image: ${BACKEND_IMAGE}
+ build: ./backend
     container_name: backend
     ports:
       - "5003:5000"
@@ -35,8 +35,8 @@ services:
       - app-network
 
   frontend:
-    image: 501250588469.dkr.ecr.us-east-1.amazonaws.com/three-tier-app-frontend:latest
-    build: ./frontend
+image: ${FRONTEND_IMAGE}
+build: ./frontend
     container_name: frontend
     ports:
       - "3003:3000"
