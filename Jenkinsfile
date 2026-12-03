@@ -88,17 +88,18 @@ FRONTEND_IMAGE=${env.FRONTEND_TAG_DH}
             }
         }
 
-        stage('Deploy Environment') {
-            steps {
-                sh """
-                    docker-compose -f docker-compose.${env.BRANCH_NAME}.yml --env-file .env down
+      
+stage('Deploy Environment') {
+    steps {
+        sh """
+            docker compose --env-file .env -f docker-compose.${env.BRANCH_NAME}.yml down
 
-                    docker-compose -f docker-compose.${env.BRANCH_NAME}.yml --env-file .env pull
+            docker compose --env-file .env -f docker-compose.${env.BRANCH_NAME}.yml pull
 
-                    docker-compose -f docker-compose.${env.BRANCH_NAME}.yml --env-file .env up -d --remove-orphans
-                """
-            }
-        }
+            docker compose --env-file .env -f docker-compose.${env.BRANCH_NAME}.yml up -d --remove-orphans
+        """
+    }
+}
 
         stage('Cleanup Local Images') {
             steps {
