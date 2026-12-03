@@ -92,11 +92,9 @@ FRONTEND_IMAGE=${env.FRONTEND_TAG_DH}
 stage('Deploy Environment') {
     steps {
         sh """
-            docker compose --env-file .env -f docker-compose.${env.BRANCH_NAME}.yml down
-
-            docker compose --env-file .env -f docker-compose.${env.BRANCH_NAME}.yml pull
-
-            docker compose --env-file .env -f docker-compose.${env.BRANCH_NAME}.yml up -d --remove-orphans
+            docker compose --env-file .env -f docker-compose.yml down
+            docker compose --env-file .env -f docker-compose.yml pull
+            docker compose --env-file .env -f docker-compose.yml up -d --remove-orphans
         """
     }
 }
