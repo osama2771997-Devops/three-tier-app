@@ -24,18 +24,18 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: "${DOCKERHUB_CREDENTIALS_ID}",
-                    usernameVariable: 'DOCKERHUB_USER',
-                    passwordVariable: 'DOCKERHUB_PASS'
+                    usernameVariable: 'DH_USER',
+                    passwordVariable: 'DH_PASS'
                 )]) {
+                    script {
+                        env.DOCKERHUB_USER = env.DH_USER
+                    }
+
                     sh '''
                         set +x
-                        echo "$DOCKERHUB_PASS" | docker login \
-                            -u "$DOCKERHUB_USER" --password-stdin
+                        echo "$DH_PASS" | docker login \
+                            -u "$DH_USER" --password-stdin
                     '''
-
-                    script {
-                        env.DOCKERHUB_USER = DOCKERHUB_USER
-                    }
                 }
             }
         }
@@ -71,6 +71,7 @@ pipeline {
                 writeFile file: '.env', text: """BACKEND_IMAGE=${env.BACKEND_TAG_DH}
 FRONTEND_IMAGE=${env.FRONTEND_TAG_DH}
 """
+                sh 'cat .env'
             }
         }
 
@@ -84,25 +85,23 @@ FRONTEND_IMAGE=${env.FRONTEND_TAG_DH}
 
             steps {
                 input message: "Deploy to ${env.BRANCH_NAME}?",
-                      ok: "Deploy"
+                      ok: 'Deploy'
             }
         }
 
-      
-       
-stage('Deploy Environment') {
-    steps {
-        sh """
-           #/docker compose --env-file .env -f docker-compose.yml down
-            #/docker compose --env-file .env -f docker-compose.yml pull
-            #/docker compose --env-file .env -f docker-compose.yml up -d --remove-orphans
+        stage('Deploy Environment') {
+            steps {
+                sh '''
+                    docker compose \
+                        --env-file .env \
+                        -f docker-compose.yml pull
 
-            docker compose -f docker-compose.yml --env-file .env down
-            docker compose -f docker-compose.yml --env-file .env pull
-            docker compose -f docker-compose.yml --env-file .env up -d --remove-orphans
-        """
-    }
-}
+                    docker compose \
+                        --env-file .env \
+                        -f docker-compose.yml up -d --remove-orphans
+                '''
+            }
+        }
 
         stage('Cleanup Local Images') {
             steps {
