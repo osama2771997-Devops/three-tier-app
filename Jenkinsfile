@@ -1,39 +1,33 @@
-
 pipeline {
-    agent any
+    agent { label 'ec2-dev' }  // agent-dev | agent-stg | agent-prod
 
     environment {
-        DOCKERHUB_USER = 'osamasdevopslearning'
+        DOCKERHUB_CREDENTIALS_ID = 'dockerhub-credentials'
+        BRANCH_NAME = "${env.BRANCH_NAME}"
+        IMAGE_TAG   = "${BRANCH_NAME}-${BUILD_NUMBER}"
+    }
 
-        BACKEND_IMAGE = 'osamasdevopslearning/three-tier-backend'
-        FRONTEND_IMAGE = 'osamasdevopslearning/three-tier-frontend'
-
-        IMAGE_TAG = "${BUILD_NUMBER}"
-
-        COMPOSE_FILE = 'docker-compose.yml'
+    options {
+        skipStagesAfterUnstable()
+        ansiColor('xterm')
     }
 
     stages {
-
         stage('Checkout Source') {
-            steps {
-                checkout scm
-            }
+            steps { checkout scm }
         }
 
         stage('Docker Hub Login') {
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'DockerHubCred',
-                        usernameVariable: 'DOCKERHUB_USER',
-                        passwordVariable: 'DOCKERHUB_PASS'
-                    )
-                ]) {
+                withCredentials([usernamePassword(
+                    credentialsId: "${DOCKERHUB_CREDENTIALS_ID}",
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_PASS'
+                )]) {
                     sh '''
-                        echo "$DOCKERHUB_PASS" | docker login \
-                        -u "$DOCKERHUB_USER" --password-stdin
+                        echo $DOCKERHUB_PASS | docker login -u $DOCKERHUB_USER --password-stdin
                     '''
+                    script { env.DOCKERHUB_USER = "${DOCKERHUB_USER}" }
                 }
             }
         }
@@ -41,93 +35,60 @@ pipeline {
         stage('Build & Tag Images') {
             steps {
                 script {
-                    sh '''
-                        docker build \
-                        -t ${BACKEND_IMAGE}:${IMAGE_TAG} \
-                        -t ${BACKEND_IMAGE}:latest \
-                        ./backend
-
-                        docker build \
-                        -t ${FRONTEND_IMAGE}:${IMAGE_TAG} \
-                        -t ${FRONTEND_IMAGE}:latest \
-                        ./frontend
-                    '''
+                    env.BACKEND_TAG_DH  = "${DOCKERHUB_USER}/three-tier-app-backend:${IMAGE_TAG}"
+                    env.FRONTEND_TAG_DH = "${DOCKERHUB_USER}/three-tier-app-frontend:${IMAGE_TAG}"
                 }
+                sh '''
+                    docker build -t ${BACKEND_TAG_DH} ./backend
+                    docker build -t ${FRONTEND_TAG_DH} ./frontend
+                '''
             }
         }
 
         stage('Push Images to Docker Hub') {
             steps {
                 sh '''
-                    docker push ${BACKEND_IMAGE}:${IMAGE_TAG}
-                    docker push ${BACKEND_IMAGE}:latest
-
-                    docker push ${FRONTEND_IMAGE}:${IMAGE_TAG}
-                    docker push ${FRONTEND_IMAGE}:latest
+                    docker push ${BACKEND_TAG_DH}
+                    docker push ${FRONTEND_TAG_DH}
                 '''
             }
         }
 
         stage('Prepare .env for Compose') {
             steps {
-                sh '''
-                    cat > .env <<EOF
-BACKEND_IMAGE=${BACKEND_IMAGE}
-FRONTEND_IMAGE=${FRONTEND_IMAGE}
-IMAGE_TAG=${IMAGE_TAG}
-EOF
-                '''
+                writeFile file: '.env', text: """BACKEND_IMAGE=${BACKEND_TAG_DH}
+FRONTEND_IMAGE=${FRONTEND_TAG_DH}
+"""
             }
         }
 
-        stage('Approval for Staging / Prod Deploy') {
+        // Optional: gate stg/prod
+        stage('Approval (Stg/Prod Only)') {
+            when { anyOf { branch 'stg'; branch 'prod' } }
             steps {
-                script {
-                    input message: 'Approve deployment?',
-                          ok: 'Deploy'
-                }
+                input message: "Deploy to ${BRANCH_NAME}?", ok: "Deploy"
             }
         }
 
         stage('Deploy Environment') {
             steps {
-                sh '''
-                    docker compose \
-                    -f ${COMPOSE_FILE} \
-                    --env-file .env \
-                    up -d --remove-orphans
-                '''
-            }
-        }
-
-        stage('Verify Deployment') {
-            steps {
-                sh '''
-                    docker compose ps
-                '''
+                sh """
+                    docker-compose -f docker-compose.${BRANCH_NAME}.yml --env-file .env down
+                    docker-compose -f docker-compose.${BRANCH_NAME}.yml --env-file .env pull
+                    docker-compose -f docker-compose.${BRANCH_NAME}.yml --env-file .env up -d --remove-orphans
+                """
             }
         }
 
         stage('Cleanup Local Images') {
             steps {
-                sh '''
-                    docker image prune -f
-                '''
+                sh 'docker rmi ${BACKEND_TAG_DH} ${FRONTEND_TAG_DH} || true'
             }
         }
     }
 
     post {
-        success {
-            echo 'Deployment completed successfully!'
-        }
-
-        failure {
-            echo 'Deployment failed. Please check the Jenkins console output.'
-        }
-
-        always {
-            sh 'docker logout || true'
-        }
+        success { echo "✅ ${BRANCH_NAME} environment deployed successfully! Tag: ${IMAGE_TAG}" }
+        failure { echo "❌ Deployment failed for ${BRANCH_NAME}. Check logs." }
     }
 }
