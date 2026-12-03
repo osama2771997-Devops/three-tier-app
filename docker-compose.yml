@@ -16,7 +16,7 @@ services:
       retries: 3
 
   backend:
-    image: 501250588469.dkr.ecr.us-east-1.amazonaws.com/three-tier-app-backend:latest
+    image: osamasdevopslearning/three-tier-app-backend:${IMAGE_TAG}
     build: ./backend
     container_name: backend
     ports:
@@ -35,7 +35,7 @@ services:
       - app-network
 
   frontend:
-    image: 501250588469.dkr.ecr.us-east-1.amazonaws.com/three-tier-app-frontend:latest
+    image: osamasdevopslearning/three-tier-app-frontend:${IMAGE_TAG}
     build: ./frontend
     container_name: frontend
     ports:
