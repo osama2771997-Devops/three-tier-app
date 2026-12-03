@@ -5,7 +5,7 @@ pipeline {
     agent any
 
     environment {
-         BRANCH = env.BRANCH_NAME ?: 'main'
+         BRANCH_NAME = 'main'
          IMAGE_TAG = "${env.BRANCH_NAME ?: 'main'}-${env.BUILD_NUMBER}"
          COMPOSE_FILE = "docker-compose.yml"
     }
