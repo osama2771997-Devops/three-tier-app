@@ -1,4 +1,6 @@
+
 @Library('sharedLib') _
+
 pipeline {
     agent any
 
@@ -13,33 +15,39 @@ pipeline {
                 checkoutSource()
             }
         }
+
         stage('Docker Login') {
             steps {
                 dockerLogin('dockerhub-credentials')
             }
         }
+
         stage('Build Images') {
             steps {
                 buildImages('./backend', './frontend', IMAGE_TAG)
             }
         }
+
         stage('Push Images') {
             steps {
                 pushImages()
             }
         }
+
         stage('Prepare .env') {
             steps {
                 prepareEnvFile()
             }
         }
+
         stage('Deploy') {
             steps {
-                script {                    }
+                script {
                     deployApp(COMPOSE_FILE, env.BRANCH_NAME)
                 }
             }
         }
+
         stage('Cleanup') {
             steps {
                 cleanupImages()
@@ -51,7 +59,9 @@ pipeline {
         success {
             echo "✅ ${BRANCH_NAME} environment deployed successfully using Docker Hub images!"
         }
+
         failure {
             echo "❌ Deployment failed for ${BRANCH_NAME}. Check logs."
         }
     }
+}
