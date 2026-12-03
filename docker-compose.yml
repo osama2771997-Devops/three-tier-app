@@ -1,4 +1,6 @@
-#Testing the webhook
+
+# Staging environment
+
 services:
   database:
     image: mongo:latest
@@ -10,14 +12,9 @@ services:
     restart: always
     networks:
       - app-network
-    healthcheck:
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
   backend:
-    image: 501250588469.dkr.ecr.us-east-1.amazonaws.com/three-tier-app-backend:latest
-    build: ./backend
+    image: ${BACKEND_IMAGE}
     container_name: backend
     ports:
       - "5002:5000"
@@ -25,29 +22,18 @@ services:
       - database
     env_file:
       - ./backend/.env
-    healthcheck:
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    user: "1000:1000"
-    read_only: true
+    restart: unless-stopped
     networks:
       - app-network
 
   frontend:
-    image: 501250588469.dkr.ecr.us-east-1.amazonaws.com/three-tier-app-frontend:latest
-    build: ./frontend
+    image: ${FRONTEND_IMAGE}
     container_name: frontend
     ports:
       - "3002:3000"
     depends_on:
       - backend
-    healthcheck:
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    user: "1000:1000"
-    read_only: true
+    restart: unless-stopped
     networks:
       - app-network
 
