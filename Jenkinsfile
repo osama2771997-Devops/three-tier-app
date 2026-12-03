@@ -2,7 +2,7 @@ pipeline {
     agent { label 'ec2-dev' }  // agent-dev | agent-stg | agent-prod
 
     environment {
-        DOCKERHUB_CREDENTIALS_ID = 'dockerhub-credentials'
+        DOCKERHUB_CREDENTIALS_ID = 'dockerhub_credentials'
         BRANCH_NAME = "${env.BRANCH_NAME}"
         IMAGE_TAG   = "${BRANCH_NAME}-${BUILD_NUMBER}"
     }
