@@ -55,13 +55,14 @@ pipeline {
         }
     }
 
-    post {
-        success {
-            echo "✅ ${BRANCH_NAME} environment deployed successfully using Docker Hub images!"
-        }
+   post {
+    success {
+        echo "Deployment successful for ${env.BRANCH_NAME ?: env.GIT_BRANCH ?: 'unknown'}"
+    }
 
-        failure {
-            echo "❌ Deployment failed for ${BRANCH_NAME}. Check logs."
-        }
+    failure {
+        echo "Deployment failed for ${env.BRANCH_NAME ?: env.GIT_BRANCH ?: 'unknown'}"
+    }
+}
     }
 }
