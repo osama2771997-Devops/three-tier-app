@@ -1,2 +1,15 @@
 error: Service 'frontend-service' does not have a named port 'Jenkinsfile'
 error: Service 'backend-service' does not have a named port 'Jenkinsfile'
+Forwarding from 0.0.0.0:3000 -> 3000
+Forwarding from 0.0.0.0:5000 -> 5000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 3000

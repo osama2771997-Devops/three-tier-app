@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: misacademy/backend:v3
+          image: osamasdevopslearning/three-tier:v5
           ports:
             - containerPort: 5000
 
@@ -46,9 +46,9 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
 
-          envFrom:
-            - secretRef:
-                name: mongo-secret
-            - configMapRef:
-                name: backend-config
-
+          env:
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-secret
+                  key: MONGO_URI
