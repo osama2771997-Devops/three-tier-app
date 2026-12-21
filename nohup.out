@@ -13,3 +13,31 @@ Handling connection for 3000
 Handling connection for 3000
 Handling connection for 3000
 Handling connection for 3000
+Forwarding from 0.0.0.0:3000 -> 3000
+Forwarding from 0.0.0.0:5000 -> 5000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 3000
+Handling connection for 5000
+Handling connection for 3000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 3000
+E1221 19:06:29.535062   23085 portforward.go:549] "An error occurred forwarding" err="error forwarding port 3000 to pod 53c7e42c9afa761afcc780f1801412cd6ac1cbc14f0dd58aaedf85a3e48876a2, uid : failed to find sandbox \"53c7e42c9afa761afcc780f1801412cd6ac1cbc14f0dd58aaedf85a3e48876a2\" in store: not found" localPort=3000 remotePort=3000
+error: lost connection to pod
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 5000
+Handling connection for 5000

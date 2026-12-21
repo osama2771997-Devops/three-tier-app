@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: osamasdevopslearning/three-tier-frontendv1:v5
+        image: osamasdevopslearning/three-tier-frontendv1:v6
         ports:
         - containerPort: 3000
         resources:

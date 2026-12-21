@@ -16,7 +16,8 @@ spec:
     spec:
       containers:
         - name: backend
-          image: osamasdevopslearning/three-tier:v5
+          image: osamasdevopslearning/three-tier:v6
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
 
